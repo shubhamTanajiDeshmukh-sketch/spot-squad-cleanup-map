@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { cleanupCheck, distanceMeters, NEARBY_RADIUS_M, photoTimeOk, statusColor, CREDITS_CLEANUP } from "./geo";
+import { cleanupCheck, distanceMeters, NEARBY_RADIUS_M, photoTimeOk, statusColor, CREDITS_CLEANUP, CREDITS_REPORT_CLEANED } from "./geo";
 
 const CATEGORIES = ["Mixed waste", "Plastic", "Paper", "Organic waste", "Other"] as const;
 const coords = { lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) };
@@ -210,9 +210,35 @@ export const reviewCleanup = createServerFn({ method: "POST" }).middleware([requ
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     await checkRole(context.supabase, context.userId, "admin");
-    const { db } = await import("./spotless.server");
+    const { db, notify } = await import("./spotless.server");
     const { data: changed, error } = await db.rpc("review_cleanup_atomic",{_verification:data.id,_admin:context.userId,_approve:data.approve,_credits:CREDITS_CLEANUP});
     if (error) throw new Error("Could not review this cleanup.");
+    if (data.approve) {
+      // Reporter reward (10 credits). The approval above stays atomic and untouched; this runs
+      // after it. civic_credits has UNIQUE (user_id, source_type, source_id), so repeating this
+      // can never pay twice. Leaderboards only count source_type = 'cleanup', so they are unaffected.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const { data: ver, error: verErr } = await db.from("cleanup_verifications").select("status, submitted_by, task_id").eq("id", data.id).single();
+          if (verErr || !ver) throw verErr ?? new Error("verification not found");
+          if (ver.status !== "approved") break;
+          const { data: task, error: taskErr } = await db.from("volunteer_tasks").select("report_id").eq("id", ver.task_id).single();
+          if (taskErr || !task) throw taskErr ?? new Error("task not found");
+          const { data: rep, error: repErr } = await db.from("reports").select("id, user_id, title").eq("id", task.report_id).single();
+          if (repErr || !rep) throw repErr ?? new Error("report not found");
+          if (rep.user_id === ver.submitted_by) break; // same person: no reporter reward
+          const { data: inserted, error: creditErr } = await db.from("civic_credits").upsert(
+            { user_id: rep.user_id, amount: CREDITS_REPORT_CLEANED, reason: `Your report was cleaned: ${rep.title}`, source_type: "report_cleaned", source_id: rep.id },
+            { onConflict: "user_id,source_type,source_id", ignoreDuplicates: true },
+          ).select("id");
+          if (creditErr) throw creditErr;
+          if (inserted?.length) await notify([rep.user_id], "Civic Credits earned", `+${CREDITS_REPORT_CLEANED} Civic Credits because your report was cleaned.`);
+          break;
+        } catch (e) {
+          console.error(`Reporter reward attempt ${attempt + 1} failed`, e);
+        }
+      }
+    }
     return { ok: !!changed };
   });
 
