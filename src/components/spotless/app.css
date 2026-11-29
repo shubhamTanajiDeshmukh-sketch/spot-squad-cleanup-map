@@ -1,0 +1,22 @@
+/* SpotLess app pages: reuse the landing palette from spotless.css */
+.sl-app{min-height:100vh;background:#fbfcf8}
+.sl-card{background:#fff;border:1px solid var(--line,#e6ece3);border-radius:15px;padding:22px;margin-bottom:18px}
+.sl-card h2,.sl-card h3{margin:6px 0 12px;letter-spacing:-.5px}
+.sl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.sl-form label{display:block;font-size:11px;font-weight:800;margin:14px 0 6px}
+.sl-form input,.sl-form select,.sl-form textarea{width:100%;border:1px solid #dfe7dc;border-radius:8px;padding:12px;font-size:13px;background:#fff;color:var(--ink)}
+.sl-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eef2ea}
+.sl-row>div{min-width:0}
+.sl-row small,.sl-muted{color:#6a786e;font-size:12px}
+.sl-error{color:#b3261e;font-size:12px;margin-top:10px}
+.sl-ok{color:#2f7b3d;font-size:12px;margin-top:10px}
+.sl-stat{font-size:28px;font-weight:800;font-family:Manrope,sans-serif}
+.sl-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sl-photos img{width:100%;height:140px;object-fit:cover;border-radius:10px;background:#eef2ea}
+.sl-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.sl-google{background:#fff;border:1px solid #747775;color:#1f1f1f;border-radius:9px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:center;width:100%;font-weight:500;font-size:14px;line-height:20px}
+.sl-badge{display:inline-block;background:#eef6e2;color:#2f7b3d;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;margin:0 6px 6px 0}
+.sl-map{height:420px;border-radius:12px;overflow:hidden}
+#mapCanvas .leaflet-container{height:100%;width:100%}
+.sl-pin{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sl-pin.red{background:#e0483e}.sl-pin.orange{background:#f29b30}.sl-pin.blue{background:#3a7bd5}.sl-pin.green{background:#3fa55b}

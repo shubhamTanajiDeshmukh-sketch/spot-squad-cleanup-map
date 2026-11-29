@@ -128,36 +128,51 @@ export type Database = {
       cleanup_verifications: {
         Row: {
           after_image_url: string
+          captured_at: string | null
           created_at: string
+          distance_m: number | null
           id: string
+          latitude: number | null
+          longitude: number | null
           notes: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           status: Database["public"]["Enums"]["verification_status"]
           submitted_by: string
           task_id: string
+          waste_kg: number | null
         }
         Insert: {
           after_image_url: string
+          captured_at?: string | null
           created_at?: string
+          distance_m?: number | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           notes?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["verification_status"]
           submitted_by: string
           task_id: string
+          waste_kg?: number | null
         }
         Update: {
           after_image_url?: string
+          captured_at?: string | null
           created_at?: string
+          distance_m?: number | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           notes?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["verification_status"]
           submitted_by?: string
           task_id?: string
+          waste_kg?: number | null
         }
         Relationships: [
           {
@@ -228,9 +243,12 @@ export type Database = {
           city: string | null
           created_at: string
           display_name: string | null
+          home_lat: number | null
+          home_lng: number | null
           id: string
           total_credits: number
           updated_at: string
+          volunteer_requested_at: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -238,9 +256,12 @@ export type Database = {
           city?: string | null
           created_at?: string
           display_name?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
           id: string
           total_credits?: number
           updated_at?: string
+          volunteer_requested_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -248,15 +269,19 @@ export type Database = {
           city?: string | null
           created_at?: string
           display_name?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
           id?: string
           total_credits?: number
           updated_at?: string
+          volunteer_requested_at?: string | null
         }
         Relationships: []
       }
       reports: {
         Row: {
           address: string | null
+          captured_at: string | null
           category: string
           created_at: string
           description: string | null
@@ -272,6 +297,7 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          captured_at?: string | null
           category?: string
           created_at?: string
           description?: string | null
@@ -287,6 +313,7 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          captured_at?: string | null
           category?: string
           created_at?: string
           description?: string | null

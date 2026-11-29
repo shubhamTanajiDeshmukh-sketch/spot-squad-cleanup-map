@@ -8,6 +8,13 @@
       "when": 1795943923152,
       "tag": "0000_spotless_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795945373821,
+      "tag": "0001_cleanup_workflow_fields",
+      "breakpoints": true
     }
   ]
 }
