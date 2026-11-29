@@ -31,3 +31,6 @@ use the editor.
 
 ## SpotLess
 - The original uploaded site lives verbatim in src/legacy (markup, CSS, script) and renders on /; replace sections with React gradually, feature by feature, keeping the same classes so the design stays identical. Why: user requires the existing design preserved and limited credits.
+- Roles live only in public.user_roles, checked via public.has_role(); no client write policies. Why: prevents self-promotion to admin.
+- Civic credits, achievements, notifications and roles are written only by trusted server code (service role); credits total is kept by a trigger. Why: users cannot award themselves.
+- Volunteers see tasks/reports only through my_task_ids()/my_assigned_report_ids(). Why: limit GPS/personal data to assigned work.
