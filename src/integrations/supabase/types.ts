@@ -131,7 +131,9 @@ export type Database = {
           captured_at: string | null
           created_at: string
           distance_m: number | null
+          gps_accuracy_m: number | null
           id: string
+          image_sha256: string | null
           latitude: number | null
           longitude: number | null
           notes: string | null
@@ -147,7 +149,9 @@ export type Database = {
           captured_at?: string | null
           created_at?: string
           distance_m?: number | null
+          gps_accuracy_m?: number | null
           id?: string
+          image_sha256?: string | null
           latitude?: number | null
           longitude?: number | null
           notes?: string | null
@@ -163,7 +167,9 @@ export type Database = {
           captured_at?: string | null
           created_at?: string
           distance_m?: number | null
+          gps_accuracy_m?: number | null
           id?: string
+          image_sha256?: string | null
           latitude?: number | null
           longitude?: number | null
           notes?: string | null
@@ -286,6 +292,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          image_sha256: string | null
           image_url: string | null
           latitude: number
           longitude: number
@@ -302,6 +309,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          image_sha256?: string | null
           image_url?: string | null
           latitude: number
           longitude: number
@@ -318,6 +326,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          image_sha256?: string | null
           image_url?: string | null
           latitude?: number
           longitude?: number
@@ -459,6 +468,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_spot: {
+        Args: { _admin_id?: string; _report_id: string; _volunteer_id: string }
+        Returns: string
+      }
+      get_spotless_overview: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -466,8 +480,37 @@ export type Database = {
         }
         Returns: boolean
       }
+      move_cleanup: {
+        Args: { _action: string; _actor: string; _task_id: string }
+        Returns: undefined
+      }
       my_assigned_report_ids: { Args: never; Returns: string[] }
       my_task_ids: { Args: never; Returns: string[] }
+      record_cleanup_proof: {
+        Args: {
+          _accuracy: number
+          _actor: string
+          _capture: string
+          _distance: number
+          _hash: string
+          _kg: number
+          _lat: number
+          _lng: number
+          _notes: string
+          _path: string
+          _task_id: string
+        }
+        Returns: string
+      }
+      review_cleanup_atomic: {
+        Args: {
+          _admin: string
+          _approve: boolean
+          _credits?: number
+          _verification: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "citizen" | "volunteer" | "admin"

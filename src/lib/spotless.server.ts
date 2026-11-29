@@ -1,18 +1,8 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { badgesFor, CREDITS_CLEANUP, CREDITS_REPORT_CLEANED, distanceMeters, NEARBY_RADIUS_M } from "./geo";
+import { distanceMeters, NEARBY_RADIUS_M } from "./geo";
 
 export const BUCKET = "spot-photos";
 export const db = supabaseAdmin;
-
-export async function getRoles(userId: string): Promise<string[]> {
-  const { data } = await db.from("user_roles").select("role").eq("user_id", userId);
-  return (data ?? []).map((r) => r.role);
-}
-export async function requireRole(userId: string, role: "volunteer" | "admin") {
-  const roles = await getRoles(userId);
-  if (!roles.includes(role) && !roles.includes("admin")) throw new Error(`Only ${role}s can do this.`);
-  return roles;
-}
 
 export function decodeJpeg(dataUrl: string): Uint8Array<ArrayBuffer> {
   const prefix = "data:image/jpeg;base64,";
@@ -60,27 +50,3 @@ export async function notifyNearbyVolunteers(lat: number, lng: number, title: st
   await notify(near.map((p) => p.id), "New spot near you", `"${title}" was reported within 3 km. Can you help?`);
 }
 
-// Marks a cleanup as verified: report cleaned, credits and badges awarded once.
-export async function approveVerification(verificationId: string, reviewerId: string | null) {
-  const { data: v } = await db.from("cleanup_verifications").select("id, task_id, submitted_by, status").eq("id", verificationId).single();
-  if (!v) throw new Error("Verification not found.");
-  if (v.status === "approved") return;
-  const { data: task } = await db.from("volunteer_tasks").select("id, report_id").eq("id", v.task_id).single();
-  if (!task) throw new Error("Task not found.");
-  const { data: report } = await db.from("reports").select("id, user_id, title").eq("id", task.report_id).single();
-  if (!report) throw new Error("Report not found.");
-  const now = new Date().toISOString();
-  await db.from("cleanup_verifications").update({ status: "approved", reviewed_by: reviewerId, reviewed_at: now }).eq("id", v.id);
-  await db.from("volunteer_tasks").update({ status: "completed" }).eq("id", task.id);
-  await db.from("task_assignments").update({ status: "completed" }).eq("task_id", task.id).eq("volunteer_id", v.submitted_by);
-  await db.from("reports").update({ status: "cleaned" }).eq("id", report.id);
-  await db.from("civic_credits").upsert([
-    { user_id: v.submitted_by, amount: CREDITS_CLEANUP, reason: `Verified cleanup: ${report.title}`, source_type: "cleanup", source_id: v.id },
-    { user_id: report.user_id, amount: CREDITS_REPORT_CLEANED, reason: `Your report was cleaned: ${report.title}`, source_type: "report_cleaned", source_id: report.id },
-  ], { onConflict: "user_id,source_type,source_id", ignoreDuplicates: true });
-  const { count } = await db.from("cleanup_verifications").select("id", { count: "exact", head: true }).eq("submitted_by", v.submitted_by).eq("status", "approved");
-  const badges = badgesFor(count ?? 0).map((b) => ({ user_id: v.submitted_by, code: b.code, title: b.title, description: b.description }));
-  if (badges.length) await db.from("achievements").upsert(badges, { onConflict: "user_id,code", ignoreDuplicates: true });
-  await notify([v.submitted_by], "Cleanup verified 🎉", `+${CREDITS_CLEANUP} Civic Credits for "${report.title}".`);
-  if (report.user_id !== v.submitted_by) await notify([report.user_id], "Your spot is SpotLess!", `"${report.title}" was cleaned and verified. +${CREDITS_REPORT_CLEANED} credits.`);
-}

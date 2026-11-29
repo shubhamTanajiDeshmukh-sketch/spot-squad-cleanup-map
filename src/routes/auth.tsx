@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import spotlessCss from "../legacy/spotless.css?url";
 import appCss from "../components/spotless/app.css?url";
 import { Shell, shellLinks } from "@/components/spotless/Shell";
+import { useAuthState } from "@/components/spotless/AuthState";
 import { GoogleButton } from "@/components/spotless/GoogleButton";
 
 export const Route = createFileRoute("/auth")({
@@ -30,14 +31,15 @@ function AuthPage() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const auth = useAuthState();
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { if (data.session) navigate({ to: "/dashboard", replace: true }); });
-    const { data } = supabase.auth.onAuthStateChange((e, s) => { if (e === "SIGNED_IN" && s) navigate({ to: "/dashboard", replace: true }); });
-    return () => data.subscription.unsubscribe();
-  }, [navigate]);
+    if (auth.ready && auth.user && !auth.recovery) navigate({ to: "/dashboard", replace: true });
+    if (auth.recovery) navigate({ to: "/reset-password", replace: true });
+  }, [auth.ready, auth.user, auth.recovery, navigate]);
 
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMsg(null);
+    try {
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg({ ok: false, text: error.message === "Email not confirmed" ? "Please confirm your email first — check your inbox." : "Email or password is incorrect." });
@@ -48,7 +50,8 @@ function AuthPage() {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/reset-password" });
       setMsg(error ? { ok: false, text: error.message } : { ok: true, text: "If that email has an account, a reset link is on its way." });
     }
-    setBusy(false);
+    } catch { setMsg({ok:false,text:"Could not reach sign-in. Please try again."}); }
+    finally { setBusy(false); }
   }
 
   return (
