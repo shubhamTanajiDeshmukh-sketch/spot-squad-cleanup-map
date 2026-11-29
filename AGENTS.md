@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## SpotLess
+- The original uploaded site lives verbatim in src/legacy (markup, CSS, script) and renders on /; replace sections with React gradually, feature by feature, keeping the same classes so the design stays identical. Why: user requires the existing design preserved and limited credits.
